@@ -1,0 +1,34 @@
+plugins { id 'java' }
+
+repositories {
+    mavenLocal()
+    maven {
+        url = 'https://repo.runelite.net'
+        content { includeGroupByRegex 'net[.]runelite([.].*)?' }
+    }
+    mavenCentral()
+}
+
+group = 'com.doomhptracker'
+version = '1.0.11'
+def runeLiteVersion = findProperty('runeLiteVersion') ?: 'latest.release'
+
+dependencies {
+    compileOnly "net.runelite:client:$runeLiteVersion"
+    testImplementation "net.runelite:client:$runeLiteVersion"
+    testImplementation "net.runelite:jshell:$runeLiteVersion"
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 11
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:deprecation']
+}
+
+tasks.register('run', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.doomhptracker.DoomLauncher'
+    jvmArgs '-ea'
+    args '--developer-mode'
+}
